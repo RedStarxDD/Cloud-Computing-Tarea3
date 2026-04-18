@@ -51,14 +51,22 @@ def get_transactions(account_ids):
 
 
 def analyze(transactions):
-    ingresos = 0
-    egresos = 0
+    ingresos = 0.0
+    egresos = 0.0
     monthly = []
 
     for bucket in transactions:
-        total_mes = 0
+        total_mes = 0.0
+
         for t in bucket.get("transactions", []):
             total = t.get("total", 0)
+
+            # 🔥 Convertir a número SIEMPRE
+            try:
+                total = float(total)
+            except:
+                total = 0.0
+
             code = t.get("transaction_code", "")
 
             if code == "buy":
@@ -74,7 +82,6 @@ def analyze(transactions):
     var = pstdev(monthly) if len(monthly) > 1 else 0
 
     return ingresos, egresos, avg, var, len(monthly)
-
 
 def score(ingresos, egresos, avg, var, n):
     s = 50
